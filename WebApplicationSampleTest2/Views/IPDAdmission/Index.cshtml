@@ -1,0 +1,136 @@
+﻿@using WebApplicationSampleTest2.Models
+@model List<IPDAdmissionModel>
+
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-primary" asp-controller="IPDAdmission" asp-action="Create">
+        + Add IPD Admission
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">IPD Admission List</h4>
+                <p class="card-title-desc">
+                    Below is the list of all IPD admissions in the system.
+                </p>
+
+                <!-- SEARCH -->
+                <div class="d-flex justify-content-end mb-3">
+                    <form id="searchForm" method="get" asp-action="Index" class="d-flex">
+                        <input type="text" name="search" id="searchInput"
+                               value="@ViewBag.Search"
+                               class="form-control me-2 w-auto"
+                               placeholder="Search IPD..." />
+                        <input type="hidden" name="page" value="1" />
+                    </form>
+                </div>
+
+                <div class="table-rep-plugin">
+                    <div class="table-responsive mb-0">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Patient Name</th>
+                                    <th>Doctor Name</th>
+                                    <th>Admission Number</th>
+                                    <th>Admission Type</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    int serial = 1;
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@serial</td>
+                                            <td>@item.PatientName</td>
+                                            <td>@item.DoctorName</td>
+                                            <td>@item.AdmissionNumber</td>
+                                            <td>@item.AdmissionType</td>
+                                            <td>@item.Status</td>
+                                            <td>
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.IPDId"
+                                                   class="btn btn-sm btn-primary">
+                                                    Edit
+                                                </a>
+
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.IPDId"
+                                                   class="btn btn-sm btn-danger">
+                                                    Delete
+                                                </a>
+                                                <a asp-action="Details"
+                                                   asp-route-id="@item.IPDId"
+                                                   class="btn btn-sm btn-info">
+                                                    View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        serial++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">
+                                            No records found
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- PAGINATION -->
+                @if (ViewBag.TotalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination justify-content-end mt-3">
+                            <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-search="@ViewBag.Search">Previous</a>
+                            </li>
+
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-page="@i"
+                                       asp-route-search="@ViewBag.Search">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-search="@ViewBag.Search">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-submit search input
+        let timer;
+        document.getElementById("searchInput").addEventListener("keyup", function () {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                document.getElementById("searchForm").submit();
+            }, 2000);
+        });
+    </script>
+}
